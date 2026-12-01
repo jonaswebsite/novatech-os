@@ -29,19 +29,46 @@
 <div class="taskbar"><button class="start" onclick="toggleStart()" title="Start">N</button><button onclick="openApp('explorer')" title="Dateien">📁</button><button onclick="openApp('browser')" title="Browser">🌐</button><button onclick="openApp('store')" title="Store">▣</button><button onclick="openApp('settings')" title="Einstellungen">⚙️</button></div>
 <section class="window" id="window"><div class="titlebar" id="titlebar"><strong id="winTitle">NOVATECH</strong><div class="wincontrols"><button onclick="minimize()">—</button><button onclick="closeWindow()">×</button></div></div><div class="winbody" id="winBody"></div></section>
 <script>
-const $=id=>document.getElementById(id);let current='';function tick(){let d=new Date();$('clock').textContent=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});$('date').textContent=d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});$('topDate').textContent='NOVATECH OS · '+d.toLocaleDateString('de-DE')}tick();setInterval(tick,1000);
-function toggleStart(){$('start').classList.toggle('show');if($('start').classList.contains('show'))$('search').focus()}function closeStart(){$('start').classList.remove('show')}
-function filterApps(q){document.querySelectorAll('.appbtn').forEach(b=>b.style.display=b.dataset.name.includes(q.toLowerCase())?'grid':'none')}
-function closeWindow(){$('window').classList.remove('show');current=''}function minimize(){closeWindow()}
-function openApp(app){closeStart();current=app;$('window').classList.add('show');let titles={explorer:'NOVATECH Explorer',settings:'Systemeinstellungen',store:'NOVATECH Store',browser:'NOVATECH Browser',about:'Über NOVATECH OS',notes:'NOVATECH Notizen'};$('winTitle').textContent=titles[app]||'NOVATECH';let views={
-explorer:'<h2>📁 Dateien</h2><p class="muted">Dein persönlicher Dateibereich · Demo</p><div class="file">📁 Dokumente</div><div class="file">📁 Bilder</div><div class="file">📁 Musik</div><div class="file">📁 Downloads</div><div class="file">📄 Willkommen.txt</div>',
-settings:'<h2>⚙️ Einstellungen</h2><p class="muted">Passe NOVATECH OS an.</p><div class="settingrow"><span>Darstellung</span><button class="pill" onclick="setTheme(0)">Neon Blue</button></div><div class="settingrow"><span>Ocean</span><button class="pill" onclick="setTheme(1)">Auswählen</button></div><div class="settingrow"><span>Violet</span><button class="pill" onclick="setTheme(2)">Auswählen</button></div><div class="settingrow"><span>Systemname</span><b>NOVATECH OS</b></div><div class="settingrow"><span>Version</span><b>Web Preview 0.1</b></div>',
-store:'<h2>▣ NOVATECH Store</h2><p class="muted">Entdecke die geplanten NOVATECH Apps.</p><div class="cards"><div class="card">🌦️<h3>Weather</h3><p class="muted">Wetter-App · Konzept</p><button class="pill" onclick="alert(\'Store-Demo: Noch nicht verfügbar.\')">Details</button></div><div class="card">🗒️<h3>Notes</h3><p class="muted">Notizen · Konzept</p><button class="pill" onclick="openApp(\'notes\')">Öffnen</button></div><div class="card">🤖<h3>NOVA AI</h3><p class="muted">KI-Assistent · Konzept</p><button class="pill" onclick="alert(\'NOVA AI wird später integriert.\')">Details</button></div></div>',
-browser:'<h2>🌐 NOVATECH Browser</h2><p class="muted">Dies ist zunächst eine Browser-Oberflächen-Demo.</p><form onsubmit="event.preventDefault();$('browserResult').textContent='Demo-Adresse: '+$('address').value"><input id="address" class="search" placeholder="Adresse oder Suchbegriff eingeben"><p style="margin-top:12px"><button class="pill">Los</button></p></form><p id="browserResult" class="muted"></p>',
-about:'<div class="welcome"><div class="bigN">N</div><h1>NOVATECH OS</h1><p class="muted">Technology without limits.</p><p style="margin-top:20px">Version 0.1 · Web Preview</p><p class="muted">Eine interaktive Konzeptoberfläche. Noch kein bootfähiges Betriebssystem.</p></div>',
-notes:'<h2>📝 NOVATECH Notizen</h2><p class="muted">Lokale Demo-Notiz (bleibt während dieser Sitzung im Fenster).</p><textarea id="note" class="search" style="height:220px;resize:vertical" placeholder="Schreibe deine Notiz…"></textarea>'
-};$('winBody').innerHTML=views[app]||'<p>App wird vorbereitet.</p>'}
-function setTheme(n){let colors=['#12a8ff','#00c7b7','#a77aff'];document.documentElement.style.setProperty('--accent',colors[n]);document.querySelectorAll('.pill').forEach(b=>b.style.borderColor=colors[n])}
-let drag=false,dx=0,dy=0;const win=$('window'),bar=$('titlebar');bar.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;drag=true;let r=win.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;bar.setPointerCapture(e.pointerId)});bar.addEventListener('pointermove',e=>{if(!drag)return;win.style.left=(e.clientX-dx+win.offsetWidth/2)+'px';win.style.top=(e.clientY-dy+win.offsetHeight/2)+'px';win.style.transform='translate(-50%,-50%)'});bar.addEventListener('pointerup',()=>drag=false);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeWindow();closeStart()}});
+"use strict";
+const $ = id => document.getElementById(id);
+let currentApp = "";
+function updateClock(){
+  const d=new Date();
+  $("clock").textContent=d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+  $("date").textContent=d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+  $("topDate").textContent="NOVATECH OS · "+d.toLocaleDateString("de-DE");
+}
+updateClock();setInterval(updateClock,1000);
+function toggleStart(){const m=$("start");m.classList.toggle("show");if(m.classList.contains("show"))$("search").focus();}
+function closeStart(){$("start").classList.remove("show");}
+function filterApps(q){q=q.toLocaleLowerCase("de");document.querySelectorAll(".appbtn").forEach(b=>b.style.display=b.dataset.name.toLocaleLowerCase("de").includes(q)?"grid":"none");}
+function closeWindow(){$("window").classList.remove("show");currentApp="";}
+function minimize(){closeWindow();}
+function showNotice(message){window.alert(message);}
+function setTheme(n){
+  const colors=["#12a8ff","#00c7b7","#a77aff"],c=colors[n]||colors[0];
+  document.documentElement.style.setProperty("--accent",c);
+  document.documentElement.style.setProperty("--line",c+"66");
+}
+function openApp(app){
+  closeStart();currentApp=app;$("window").classList.add("show");
+  const titles={explorer:"NOVATECH Explorer",settings:"Systemeinstellungen",store:"NOVATECH Store",browser:"NOVATECH Browser",about:"Über NOVATECH OS",notes:"NOVATECH Notizen"};
+  $("winTitle").textContent=titles[app]||"NOVATECH";
+  const views={
+    explorer:"<h2>📁 Dateien</h2><p class='muted'>Dein persönlicher Dateibereich · Demo</p><div class='file'>📁 Dokumente</div><div class='file'>📁 Bilder</div><div class='file'>📁 Musik</div><div class='file'>📁 Downloads</div><div class='file'>📄 Willkommen.txt</div>",
+    settings:"<h2>⚙️ Einstellungen</h2><p class='muted'>Passe NOVATECH OS an.</p><div class='settingrow'><span>Neon Blue</span><button class='pill' onclick='setTheme(0)'>Auswählen</button></div><div class='settingrow'><span>Ocean</span><button class='pill' onclick='setTheme(1)'>Auswählen</button></div><div class='settingrow'><span>Violet</span><button class='pill' onclick='setTheme(2)'>Auswählen</button></div><div class='settingrow'><span>Systemname</span><b>NOVATECH OS</b></div><div class='settingrow'><span>Version</span><b>Web Preview 0.2</b></div>",
+    store:"<h2>▣ NOVATECH Store</h2><p class='muted'>Entdecke die NOVATECH Apps.</p><div class='cards'><div class='card'>🌦️<h3>Weather</h3><p class='muted'>Wetter-App · Vorschau</p><button class='pill' onclick=\"showNotice('Weather kommt später in den Store.')\">Details</button></div><div class='card'>🗒️<h3>Notes</h3><p class='muted'>Notizen</p><button class='pill' onclick=\"openApp('notes')\">Öffnen</button></div><div class='card'>🤖<h3>NOVA AI</h3><p class='muted'>KI-Assistent · Konzept</p><button class='pill' onclick=\"showNotice('NOVA AI wird später integriert.')\">Details</button></div></div>",
+    browser:"<h2>🌐 NOVATECH Browser</h2><p class='muted'>Browser-Oberflächen-Demo. Externe Seiten können hier noch nicht eingebettet werden.</p><form id='browserForm'><input id='address' class='search' placeholder='Adresse oder Suchbegriff eingeben' autocomplete='off'><p style='margin-top:12px'><button class='pill' type='submit'>Suchen</button></p></form><p id='browserResult' class='muted'></p>",
+    about:"<div class='welcome'><div class='bigN'>N</div><h1>NOVATECH OS</h1><p class='muted'>Technology without limits.</p><p style='margin-top:20px'>Version 0.2 · Web Preview</p><p class='muted'>Interaktive Konzeptoberfläche – noch kein bootfähiges Betriebssystem.</p></div>",
+    notes:"<h2>📝 NOVATECH Notizen</h2><p class='muted'>Deine Notiz wird automatisch in diesem Browser gespeichert.</p><textarea id='note' class='search' style='height:220px;resize:vertical' placeholder='Schreibe deine Notiz…'></textarea>"
+  };
+  $("winBody").innerHTML=views[app]||"<p>App wird vorbereitet.</p>";
+  if(app==="browser")$("browserForm").addEventListener("submit",e=>{e.preventDefault();const v=$("address").value.trim();$("browserResult").textContent=v?"Demo-Suche für: "+v+" (echte Websuche folgt später).":"Bitte gib eine Adresse oder einen Suchbegriff ein.";});
+  if(app==="notes"){const n=$("note");try{n.value=localStorage.getItem("novatech-note")||"";}catch(e){}n.addEventListener("input",()=>{try{localStorage.setItem("novatech-note",n.value);}catch(e){}});}
+}
+let dragging=false,offsetX=0,offsetY=0;const win=$("window"),bar=$("titlebar");
+bar.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;dragging=true;const r=win.getBoundingClientRect();offsetX=e.clientX-r.left;offsetY=e.clientY-r.top;bar.setPointerCapture(e.pointerId);});
+bar.addEventListener("pointermove",e=>{if(!dragging)return;win.style.left=(e.clientX-offsetX+win.offsetWidth/2)+"px";win.style.top=(e.clientY-offsetY+win.offsetHeight/2)+"px";});
+bar.addEventListener("pointerup",()=>dragging=false);bar.addEventListener("pointercancel",()=>dragging=false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeWindow();closeStart();}});
 </script></body></html>
